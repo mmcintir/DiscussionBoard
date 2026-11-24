@@ -25,6 +25,8 @@ namespace DiscussionBoard.Services
                 throw new ArgumentNullException(nameof(post));
             }
             await _dbContext.Posts.AddAsync(post);
+            await _dbContext.SaveChangesAsync();
+
         }
 
         public async Task<Post?> GetAsync(int id)

@@ -9,17 +9,19 @@ namespace DiscussionBoard.Pages.Discussions
     public class CreateModel : PageModel
     {
         private readonly DiscussionThreadService _threadService;
+        private readonly ILogger<CreateModel> _logger;
 
-        public CreateModel(DiscussionThreadService threadService)
+        public CreateModel(DiscussionThreadService threadService, ILogger<CreateModel> logger)
         {
             _threadService = threadService;
+            _logger = logger;
         }
 
         [BindProperty]
         public ThreadValidationModel Input { get; set; } = new ThreadValidationModel();
         public int ForumId { get; set; }
 
-        public async void OnPostAsync(int forumId)
+        public async Task<IActionResult> OnPostAsync(int forumId)
         {
             DiscussionThread thread = new DiscussionThread
             {
@@ -29,16 +31,22 @@ namespace DiscussionBoard.Pages.Discussions
                 ApplicationUserId = User.FindFirstValue(ClaimTypes.NameIdentifier),
                 CreatedAt = DateTime.UtcNow
             };
+
             try
             {
                 await _threadService.AddAsync(thread);
             }
-            catch (Exception e)
+            catch (Exception)
             {
                 ViewData["Error"] = "Error adding thread";
-                Console.WriteLine(e);
+                return Page();
             }
-            RedirectToPage("/Discussions/Details", new { threadId = thread.Id });
+
+            _logger.LogInformation(
+                "Discussion thread {ThreadId} created in forum {ForumId} by user {UserId}",
+                thread.Id, thread.ForumId, thread.ApplicationUserId);
+
+            return RedirectToPage("/Discussions/Details", new { threadId = thread.Id });
         }
     }
 }

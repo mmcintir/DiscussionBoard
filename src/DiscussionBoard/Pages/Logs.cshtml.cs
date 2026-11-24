@@ -58,7 +58,7 @@ namespace DiscussionBoard.Pages
         {
             try
             {
-                Entries = _logReader.Read().ToList();
+                Entries = _logReader.Read().OrderByDescending(e => e.Timestamp).ToList();
             }
             catch (Exception e)
             {

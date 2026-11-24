@@ -6,6 +6,7 @@ using DiscussionBoard.Models;
 using DiscussionBoard.Services;
 using Microsoft.AspNetCore.Authorization;
 using Serilog;
+using Serilog.Events;
 using Serilog.Formatting.Compact;
 
 namespace DiscussionBoard
@@ -20,12 +21,14 @@ namespace DiscussionBoard
             string logPath = Path.Combine(builder.Environment.ContentRootPath, "Logs",  "discussionboard-.json");
 
             builder.Services.AddSerilog((services, configuration) => configuration
+                .MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
+                .MinimumLevel.Override("Microsoft.Hosting.Lifetime", LogEventLevel.Information)
                 .WriteTo.Console()
-                .WriteTo.File(
+                .WriteTo.Async(a=> a.File(
                     new RenderedCompactJsonFormatter(),
                     logPath,
                     rollingInterval: RollingInterval.Day,
-                    shared: true)
+                    shared: true))
             );
 
             var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ??
@@ -79,6 +82,17 @@ namespace DiscussionBoard
             }
 
             app.UseHttpsRedirection();
+
+            app.UseCsp(options => options
+                .DefaultSources(s => s.Self())
+                .ScriptSources(s => s.Self())
+                .StyleSources(s => s.Self())
+                .ImageSources(s => s.Self().CustomSources("data:"))
+                .ObjectSources(s => s.None())
+                .FrameAncestors(s => s.None())
+                .FormActions(s => s.Self())
+                .UpgradeInsecureRequests()
+            );
 
             app.UseRouting();
 

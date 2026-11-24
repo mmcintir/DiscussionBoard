@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using DiscussionBoard.Authorization;
 using DiscussionBoard.Models;
 using DiscussionBoard.Services;
@@ -12,11 +13,15 @@ namespace DiscussionBoard.Pages.Discussions
     {
         private readonly DiscussionThreadService _threadService;
         private readonly IApplicationAuthorizationService _authorizationService;
+        private readonly ILogger<ThreadEditModel> _logger;
 
-        public ThreadEditModel(DiscussionThreadService threadService,  IApplicationAuthorizationService authorizationService)
+        public ThreadEditModel(DiscussionThreadService threadService,
+            IApplicationAuthorizationService authorizationService,
+            ILogger<ThreadEditModel> logger)
         {
             _threadService = threadService;
             _authorizationService = authorizationService;
+            _logger = logger;
         }
 
         [BindProperty]
@@ -28,13 +33,15 @@ namespace DiscussionBoard.Pages.Discussions
 
             if (thread == null)
             {
-                ViewData["Error"] = ("Thread {ThreadId} not found for update", id);
+                ViewData["Error"] = "Thread not found";
                 return NotFound();
             }
 
-
             if (!await _authorizationService.CanEditAsync(User, thread))
             {
+                _logger.LogWarning(
+                    "Edit denied for discussion thread {ThreadId}: user {UserId} is not the owner or an admin",
+                    thread.Id, User.FindFirstValue(ClaimTypes.NameIdentifier));
                 return Forbid();
             }
 
@@ -49,15 +56,17 @@ namespace DiscussionBoard.Pages.Discussions
 
             if (thread == null)
             {
-                ViewData["Error"] = ("Thread {ThreadId} not found for update", id);
+                ViewData["Error"] = "Thread not found";
                 return NotFound();
             }
 
             if (!await _authorizationService.CanEditAsync(User, thread))
             {
+                _logger.LogWarning(
+                    "Edit denied for discussion thread {ThreadId}: user {UserId} is not the owner or an admin",
+                    thread.Id, User.FindFirstValue(ClaimTypes.NameIdentifier));
                 return Forbid();
             }
-
 
             thread.Title = Input.Title;
             thread.Content = Input.Content;
