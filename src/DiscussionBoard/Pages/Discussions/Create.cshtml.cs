@@ -18,20 +18,33 @@ namespace DiscussionBoard.Pages.Discussions
         }
 
         [BindProperty]
-        public ThreadValidationModel Input { get; set; } = new ThreadValidationModel();
+        public ThreadValidationModel Input { get; set; }
         public int ForumId { get; set; }
 
         public async Task<IActionResult> OnPostAsync(int forumId)
         {
-            DiscussionThread thread = new DiscussionThread
+            if (!ModelState.IsValid)
             {
-                Title = Input.Title,
-                Content = Input.Content,
-                ForumId = forumId,
-                ApplicationUserId = User.FindFirstValue(ClaimTypes.NameIdentifier),
-                CreatedAt = DateTime.UtcNow
-            };
-
+                return Page();
+            }
+            DiscussionThread thread;
+            try
+            {
+                thread = new DiscussionThread()
+                {
+                    Title = Input.Title,
+                    Content = Input.Content,
+                    ForumId = forumId,
+                    ApplicationUserId = User.FindFirstValue(ClaimTypes.NameIdentifier),
+                    CreatedAt = DateTimeOffset.UtcNow
+                };
+            }
+            catch (Exception e)
+            {
+                _logger.LogError(e, "Failed to create thread in forum with Id {ForumId}", forumId);
+                ViewData["Error"] = "Error adding thread";
+                return Page();
+            }
             try
             {
                 await _threadService.AddAsync(thread);

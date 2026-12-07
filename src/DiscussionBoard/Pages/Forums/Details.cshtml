@@ -15,5 +15,7 @@ else
     {
         <partial name="/Pages/Forums/_ThreadCard.cshtml" model="thread" />
     }
+    <a asp-page="/Discussions/Create" asp-route-forumId="@RouteData.Values["id"]"
+       class="btn btn-primary mb-3">New Discussion</a>
 }
 

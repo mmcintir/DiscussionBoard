@@ -1,19 +1,25 @@
 @page
-@model DiscussionBoard.Pages.Create
+@model DiscussionBoard.Pages.CreateModel
 
-@{
-    Layout = null;
+@{ ViewData["Title"] = "Create Forum"; }
+
+@if (ViewData["Error"] != null)
+{
+    <p>@ViewData["Error"]</p>
 }
+else
+{
+    <div>
+        <form method="post">
+            <label asp-for="Input.Name"></label>
+            <input asp-for="Input.Name" class="form-control" />
+            <span asp-validation-for="Input.Name" class="text-danger"></span>
 
-<!DOCTYPE html>
+            <label asp-for="Input.Description"></label>
+            <textarea asp-for="Input.Description" class="form-control"></textarea>
+            <span asp-validation-for="Input.Description" class="text-danger"></span>
 
-<html>
-<head>
-    <title></title>
-</head>
-<body>
-<div>
-    
-</div>
-</body>
-</html>
+            <button type="submit" class="btn btn-primary">Save</button>
+        </form>
+    </div>
+}

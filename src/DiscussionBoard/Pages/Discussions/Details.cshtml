@@ -26,11 +26,21 @@ else
         {
             <a asp-page="/Discussions/Edit" asp-route-id="@Model.Discussion.Id">Edit</a>
         }
-
+        <details class="my-3">
+            <summary class="btn btn-primary">New Post</summary>
+            <form method="post" asp-page-handler="Reply"
+                  asp-route-threadId="@Model.Discussion.Id" class="mt-2">
+                <label for="new-post">Your post</label>
+                <textarea id="new-post" name="Input.Content" class="form-control"
+                  required maxlength="500"></textarea>
+                <button type="submit" class="btn btn-primary btn-sm mt-2">Post</button>
+            </form>
+        </details>
         @foreach (var node in Model.Nodes)
         {
             <partial name="/Pages/Discussions/_PostTree.cshtml" model="node" />
         }
+
     </div>
     </body>
     </html>

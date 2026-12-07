@@ -20,6 +20,7 @@
 # Runtime logs
 Logs/*.json
 Logs/*.log
+src/DiscussionBoard/Logs/**/*.json
 src/DiscussionBoard/Logs/*.json
 src/DiscussionBoard/Logs/*.log
 
@@ -36,3 +37,11 @@ Thumbs.db
 **/coverage.cobertura.xml
 **/*.coverage
 **/*.coveragexml
+
+.git
+.env
+**/.env
+**/bin
+**/obj
+**/Data/*.db*
+**/Logs

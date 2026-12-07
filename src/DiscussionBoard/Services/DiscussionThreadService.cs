@@ -22,9 +22,17 @@ namespace DiscussionBoard.Services
             _dbContext = dbContext;
         }
 
-        public async Task<DiscussionThread?> GetAsync(int id)
+        public async Task<DiscussionThread> GetAsync(int id)
         {
-            return await _dbContext.DiscussionThreads.Include(d => d.ApplicationUser).FirstOrDefaultAsync(thread => thread.Id == id);
+            try
+            {
+                return await _dbContext.DiscussionThreads.Include(d => d.ApplicationUser).FirstOrDefaultAsync(thread => thread.Id == id);
+            }
+            catch (Exception e)
+            {
+                _logger.LogWarning("Thread {ThreadId} not found for update", id);
+                throw;
+            }
         }
 
         public async Task<List<DiscussionThread>> GetForForumAsync(int forumId)
@@ -48,13 +56,7 @@ namespace DiscussionBoard.Services
 
         public async Task UpdateAsync(DiscussionThread thread)
         {
-            var dbThread =  await GetAsync(thread.Id);
-
-            if (dbThread == null)
-            {
-                _logger.LogWarning("Thread {ThreadId} not found for update", thread.Id);
-                throw new NullReferenceException("Thread not found");
-            }
+            DiscussionThread dbThread =  await GetAsync(thread.Id);
 
             dbThread.Title = thread.Title;
             dbThread.Content = thread.Content;
